@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-container booking-config">
+    <a href="{{ url_for('hotel_detail', hotel_id=hotel.id) }}" class="btn-back">&larr; Abandonar reserva</a>
+    <h2>Configurar <span>Estancia</span></h2>
+    <p class="booking-subtitle">Seleccionado: <strong>{{ room.type }}</strong> | {{ hotel.name }}</p>
+
+    <form method="POST">
+        <div class="date-grid">
+            <div class="input-group">
+                <label>Llegada</label>
+                <input type="date" name="check_in" required>
+            </div>
+            <div class="input-group">
+                <label>Salida</label>
+                <input type="date" name="check_out" required>
+            </div>
+        </div>
+        <button type="submit">Continuar a Verificación</button>
+    </form>
+</div>
+{% endblock %}

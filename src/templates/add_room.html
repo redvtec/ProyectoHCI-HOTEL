@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Astra | Nueva Habitación{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2 style="text-align: center; margin-bottom: 2rem;">HABITACIÓN PARA {{ hotel.name }}</h2>
+    <form action="{{ url_for('add_room', hotel_id=hotel.id) }}" method="POST">
+        <input type="text" name="type" placeholder="TIPO (EJ. SUITE, DOBLE...)" required>
+        <input type="number" step="0.01" name="price" placeholder="PRECIO POR NOCHE" required>
+        <input type="number" name="capacity" placeholder="CAPACIDAD (PERSONAS)" required>
+        <button type="submit">AGREGAR HABITACIÓN</button>
+    </form>
+    <a href="{{ url_for('admin_panel') }}" style="display: block; text-align: center; margin-top: 1rem; color: var(--text-muted);">Cancelar</a>
+</div>
+{% endblock %}

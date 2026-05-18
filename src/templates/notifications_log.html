@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Astra | Log de Notificaciones{% endblock %}
+
+{% block content %}
+<header>
+    <h1>LOG DE NOTIFICACIONES</h1>
+    <p>Historial de comunicaciones enviadas a los usuarios (Módulo 6).</p>
+</header>
+
+<div style="background: var(--bg-card); padding: 3rem; border: 1px solid var(--border); margin-top: 3rem;">
+    {% if logs %}
+        {% for log in logs|reverse %}
+        <div style="padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); font-family: monospace; font-size: 0.9rem; color: var(--text-muted);">
+            {{ log }}
+        </div>
+        {% endfor %}
+    {% else %}
+        <p style="text-align: center; color: var(--text-muted);">No se han enviado notificaciones todavía.</p>
+    {% endif %}
+</div>
+
+<div style="text-align: center; margin-top: 2rem;">
+    <a href="{{ url_for('admin_panel') }}" class="btn-back">Volver al Panel</a>
+</div>
+{% endblock %}

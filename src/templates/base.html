@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Astra Hotels | Luxury Reservation{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="{{ url_for('index') }}" class="logo">ASTRA<span>HOTELS</span></a>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('index') }}">Catálogo</a></li>
+                {% if current_user.is_authenticated %}
+                <li><a href="{{ url_for('dashboard') }}">Reservas</a></li>
+                <li><a href="{{ url_for('profile') }}">Mi Perfil</a></li>
+                {% if current_user.role in ['admin', 'recep'] %}
+                <li><a href="{{ url_for('admin_panel') }}" style="color: var(--primary);">Gestión</a></li>
+                {% endif %}
+                <li><a href="{{ url_for('logout') }}">Salir</a></li>
+                {% else %}
+                <li><a href="{{ url_for('register') }}">Registro</a></li>
+                <li><a href="{{ url_for('login') }}" class="btn-login">Acceso</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 ASTRA HOTELS & RESORTS - PRIVATE CONCIERGE SERVICE</p>
+        </div>
+    </footer>
+
+    <!-- WIDGET DE CHAT IA -->
+    <div class="chat-widget-btn" onclick="toggleChat()">
+        💬
+    </div>
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <span>ASTRA Digital Concierge</span>
+            <span class="chat-close" onclick="toggleChat()">✕</span>
+        </div>
+        <div class="chat-body" id="chatBody">
+            <div class="chat-msg bot">Bienvenido a ASTRA HOTELS. Soy tu Concierge Digital impulsado por IA. ¿En qué te puedo ayudar hoy?</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chatInput" class="chat-input" placeholder="Escribe tu mensaje..." onkeypress="handleKeyPress(event)">
+            <button class="chat-send-btn" onclick="sendMessage()">Enviar</button>
+        </div>
+    </div>
+
+    <script>
+        function confirmCancel(resId) {
+            if (confirm('¿Está seguro que desea cancelar su reserva? Esta acción no se puede deshacer.')) {
+                window.location.href = '/cancel/' + resId;
+            }
+        }
+
+        // Lógica del Chatbot
+        function toggleChat() {
+            const chat = document.getElementById('chatWindow');
+            chat.classList.toggle('active');
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const chatBody = document.getElementById('chatBody');
+            
+            // Agregar mensaje del usuario
+            chatBody.innerHTML += `<div class="chat-msg user">${message}</div>`;
+            input.value = '';
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+            // Mostrar "Escribiendo..." temporal
+            const typingId = "typing-" + Date.now();
+            chatBody.innerHTML += `<div id="${typingId}" class="chat-msg bot"><em>El Concierge está pensando...</em></div>`;
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+                const data = await response.json();
+                
+                // Reemplazar "Escribiendo..." por la respuesta real
+                document.getElementById(typingId).remove();
+                chatBody.innerHTML += `<div class="chat-msg bot">${data.response}</div>`;
+                chatBody.scrollTop = chatBody.scrollHeight;
+            } catch (error) {
+                document.getElementById(typingId).remove();
+                chatBody.innerHTML += `<div class="chat-msg bot" style="color: #ff4444;">Error de conexión. Intente más tarde.</div>`;
+            }
+        }
+    </script>
+</body>
+</html>

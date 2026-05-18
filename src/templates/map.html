@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Astra | Mapa Político de Panamá{% endblock %}
+
+{% block content %}
+<header>
+    <h1>MAPA DE PROPIEDADES</h1>
+    <p>Navega a través del istmo y descubre nuestros destinos de élite.</p>
+    <div style="margin-top: 1rem;">
+        <a href="{{ url_for('index') }}" class="btn-small">← VOLVER AL CATÁLOGO</a>
+    </div>
+</header>
+
+<div class="container" style="max-width: 1200px; margin-top: 2rem;">
+    <div id="hotelMap" style="height: 600px; width: 100%; border-radius: 12px; border: 2px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1;"></div>
+</div>
+
+<!-- Incluir Leaflet JS para mapas interactivos sin clave API -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Inicializar el mapa centrado en Panamá
+        var map = L.map('hotelMap').setView([8.5379, -80.7821], 7);
+
+        // Usar un mapa de estilo oscuro para mantener la consistencia (CartoDB Dark Matter)
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd',
+            maxZoom: 19
+        }).addTo(map);
+
+        // Mapeo aproximado de coordenadas para las ciudades de nuestra BD
+        const cityCoords = {
+            "Panamá (Casco Antiguo)": [8.9525, -79.5342],
+            "Bocas del Toro (Isla Frangipani)": [9.3283, -82.2619],
+            "Chiriquí (Golfo de Chiriquí)": [8.1889, -82.1152],
+            "Panamá (Costa del Este)": [9.0142, -79.4678],
+            "Coclé (Riviera Pacífica)": [8.3411, -80.1472],
+            "Colón (Portobelo)": [9.5544, -79.6547],
+            "Chiriquí (Boquete)": [8.7800, -82.4308],
+            "Panamá (Obarrio)": [8.9833, -79.5167],
+            "Herrera (Chitré)": [7.9628, -80.4286],
+            "Coclé (Farallón)": [8.3519, -80.1292],
+            "Chiriquí (Volcán)": [8.7733, -82.6372],
+            "Panamá (Isla Taboga)": [8.7906, -79.5539],
+            "Bocas del Toro": [9.3400, -82.2406]
+        };
+
+        // Icono personalizado dorado para ASTRA HOTELS
+        var astraIcon = L.divIcon({
+            className: 'custom-div-icon',
+            html: "<div style='background-color:#c5a059;width:15px;height:15px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 10px #c5a059;'></div>",
+            iconSize: [15, 15],
+            iconAnchor: [7, 7]
+        });
+
+        // Cargar los hoteles desde Flask
+        const hotels = [
+            {% for hotel in hotels %}
+            {
+                id: {{ hotel.id }},
+                name: "{{ hotel.name|replace('"', '\\"') }}",
+                city: "{{ hotel.city }}",
+                image: "{{ hotel.image_url }}"
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ];
+
+        // Añadir marcadores
+        hotels.forEach(hotel => {
+            let coords = cityCoords[hotel.city];
+            if (!coords) {
+                // Coordenada por defecto (Centro de Panamá) con una leve aleatoriedad para no superponer si faltan datos
+                coords = [8.5379 + (Math.random() - 0.5) * 0.5, -80.7821 + (Math.random() - 0.5) * 0.5];
+            }
+
+            // Crear contenido del popup (Infowindow)
+            const popupContent = `
+                <div style="text-align:center; min-width: 150px;">
+                    <img src="${hotel.image}" style="width:100%; height:100px; object-fit:cover; border-radius:4px; margin-bottom:5px;">
+                    <strong style="color: #000;">${hotel.name}</strong><br>
+                    <span style="color: #666; font-size: 0.8rem;">${hotel.city}</span><br>
+                    <a href="/hotel/${hotel.id}" style="display:inline-block; margin-top:8px; background:#c5a059; color:#fff; padding:5px 10px; border-radius:4px; text-decoration:none; font-size: 0.8rem;">Ver Hotel</a>
+                </div>
+            `;
+
+            L.marker(coords, {icon: astraIcon}).addTo(map)
+                .bindPopup(popupContent);
+        });
+    });
+</script>
+{% endblock %}

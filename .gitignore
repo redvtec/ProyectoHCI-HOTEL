@@ -1,0 +1,20 @@
+# Entornos virtuales
+venv/
+env/
+.env
+.venv/
+
+# Caché de Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Bases de datos SQLite
+*.sqlite3
+instance/
+
+# Archivos de sistema y editores
+.DS_Store
+.vscode/
+.idea/

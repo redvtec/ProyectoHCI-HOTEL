@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Astra | Tu Perfil{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2 style="text-align: center; margin-bottom: 2rem;">MI PERFIL</h2>
+    <form action="{{ url_for('profile') }}" method="POST">
+        <div class="input-group">
+            <label>Usuario</label>
+            <input type="text" value="{{ current_user.username }}" disabled style="opacity: 0.6;">
+        </div>
+        <div class="input-group">
+            <label>Correo Electrónico</label>
+            <input type="email" name="email" value="{{ current_user.email }}" required>
+        </div>
+        <div class="input-group">
+            <label>Nueva Contraseña (dejar en blanco para mantener)</label>
+            <input type="password" name="password" placeholder="••••••••">
+        </div>
+        <button type="submit">ACTUALIZAR PERFIL</button>
+    </form>
+</div>
+{% endblock %}

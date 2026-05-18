@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}Astra | Dashboard Administrativo{% endblock %}
+
+{% block content %}
+<header>
+    <h1>DASHBOARD ADMINISTRATIVO</h1>
+    <p>Centro de control corporativo de ASTRA HOTELS.</p>
+    <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+        <a href="{{ url_for('add_hotel') }}" class="btn-small" style="background: var(--primary); color: var(--bg-main);">+ AGREGAR HOTEL</a>
+        <a href="{{ url_for('view_notifications') }}" class="btn-small">LOG DE SISTEMA</a>
+    </div>
+</header>
+
+<!-- KPIs (Indicadores Clave de Rendimiento) -->
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin-bottom: 3rem;">
+    <div class="hotel-card" style="padding: 2rem; text-align: center;">
+        <h3 style="color: var(--text-muted); font-size: 1rem;">HOTELES EN RED</h3>
+        <p style="font-size: 2.5rem; color: var(--primary); font-family: var(--font-serif);">{{ hotels|length }}</p>
+    </div>
+    <div class="hotel-card" style="padding: 2rem; text-align: center;">
+        <h3 style="color: var(--text-muted); font-size: 1rem;">RESERVAS ACTIVAS</h3>
+        <p style="font-size: 2.5rem; color: var(--primary); font-family: var(--font-serif);">{{ reservations|selectattr("status", "equalto", "confirmada")|list|length }}</p>
+    </div>
+    <div class="hotel-card" style="padding: 2rem; text-align: center;">
+        <h3 style="color: var(--text-muted); font-size: 1rem;">INGRESOS BRUTOS</h3>
+        <p style="font-size: 2.5rem; color: var(--primary); font-family: var(--font-serif);">${{ "%.2f"|format(total_revenue) }}</p>
+    </div>
+</div>
+
+<!-- Tabla Global de Reservaciones -->
+<div style="margin-bottom: 4rem;">
+    <h2 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">Gestión de Reservaciones</h2>
+    {% if reservations %}
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; background: var(--bg-card); border-radius: 8px; overflow: hidden;">
+            <thead style="background: rgba(197, 160, 89, 0.1);">
+                <tr>
+                    <th style="padding: 1rem; border-bottom: 1px solid var(--border);">ID</th>
+                    <th style="padding: 1rem; border-bottom: 1px solid var(--border);">Usuario (ID)</th>
+                    <th style="padding: 1rem; border-bottom: 1px solid var(--border);">Fechas</th>
+                    <th style="padding: 1rem; border-bottom: 1px solid var(--border);">Total</th>
+                    <th style="padding: 1rem; border-bottom: 1px solid var(--border);">Estado</th>
+                    <th style="padding: 1rem; border-bottom: 1px solid var(--border);">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for res in reservations %}
+                <tr>
+                    <td style="padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05);">#{{ res.id }}</td>
+                    <td style="padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05);">Usuario {{ res.user_id }}</td>
+                    <td style="padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05);">{{ res.check_in.strftime('%Y-%m-%d') }} a {{ res.check_out.strftime('%Y-%m-%d') }}</td>
+                    <td style="padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--primary);">${{ res.total_price }}</td>
+                    <td style="padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <span style="padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.8rem; background: {% if res.status == 'confirmada' %}rgba(46,204,113,0.2); color: #2ecc71;{% else %}rgba(231,76,60,0.2); color: #e74c3c;{% endif %}">
+                            {{ res.status|upper }}
+                        </span>
+                    </td>
+                    <td style="padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        {% if res.status == 'confirmada' %}
+                        <a href="{{ url_for('cancel', res_id=res.id) }}" style="color: var(--accent-red); font-size: 0.9rem; text-decoration: none;" onclick="return confirm('¿Forzar cancelación de reserva #{{ res.id }}?');">Cancelar (Admin)</a>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--text-muted);">No hay reservaciones en el sistema.</p>
+    {% endif %}
+</div>
+
+<!-- Tabla Global de Usuarios -->
+<div style="margin-bottom: 4rem;">
+    <h2 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">Directorio de Usuarios</h2>
+    {% if users %}
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; background: var(--bg-card); border-radius: 8px; overflow: hidden;">
+            <thead style="background: rgba(197, 160, 89, 0.1);">
+                <tr>
+                    <th style="padding: 1rem; border-bottom: 1px solid var(--border);">ID</th>
+                    <th style="padding: 1rem; border-bottom: 1px solid var(--border);">Nombre de Usuario</th>
+                    <th style="padding: 1rem; border-bottom: 1px solid var(--border);">Correo Electrónico</th>
+                    <th style="padding: 1rem; border-bottom: 1px solid var(--border);">Rol del Sistema</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td style="padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05);">#{{ u.id }}</td>
+                    <td style="padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); font-weight: 500;">{{ u.username }}</td>
+                    <td style="padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--text-muted);">{{ u.email }}</td>
+                    <td style="padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <span style="padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.8rem; 
+                            background: {% if u.role == 'admin' %}rgba(197, 160, 89, 0.2); color: var(--primary);
+                                        {% elif u.role == 'recep' %}rgba(52, 152, 219, 0.2); color: #3498db;
+                                        {% else %}rgba(149, 165, 166, 0.2); color: #95a5a6;{% endif %}">
+                            {{ u.role|upper }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--text-muted);">No se encontraron usuarios.</p>
+    {% endif %}
+</div>
+
+<!-- Gestión de Inventario (Hoteles) -->
+<h2 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">Gestión de Propiedades</h2>
+<div class="grid">
+    {% for hotel in hotels %}
+    <div class="hotel-card">
+        <img src="{{ hotel.image_url }}" alt="{{ hotel.name }}">
+        <div class="hotel-info">
+            <span class="city-tag">{{ hotel.city }}</span>
+            <h3>{{ hotel.name }}</h3>
+            <p style="color: var(--primary);">{{ hotel.rooms|length }} Habitaciones</p>
+            <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                <a href="{{ url_for('add_room', hotel_id=hotel.id) }}" class="btn-small" style="font-size: 0.7rem; padding: 0.5rem 1rem;">+ Añadir Cuarto</a>
+                <a href="{{ url_for('hotel_detail', hotel_id=hotel.id) }}" class="btn-small" style="font-size: 0.7rem; padding: 0.5rem 1rem;">Ver Página</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

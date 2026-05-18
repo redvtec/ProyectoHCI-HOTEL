@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="detail-page">
+    <a href="{{ url_for('index') }}" class="btn-back">&larr; Volver al catálogo</a>
+    
+    <div class="detail-header">
+        <div class="detail-image">
+            <img src="{{ hotel.image_url }}" alt="{{ hotel.name }}">
+        </div>
+        <div class="detail-info-box">
+            <span class="city-tag">{{ hotel.city }}</span>
+            <h1>{{ hotel.name }}</h1>
+            <p>{{ hotel.description }}</p>
+        </div>
+    </div>
+
+    <div class="rooms-section">
+        <h2>Selección de Habitaciones</h2>
+        <table class="room-list">
+            <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>Capacidad</th>
+                    <th>Precio / Noche</th>
+                    <th>Disponibilidad</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for room in hotel.rooms %}
+                <tr>
+                    <td><strong>{{ room.type }}</strong></td>
+                    <td>{{ room.capacity }} personas</td>
+                    <td>${{ room.price }}</td>
+                    <td>
+                        <a href="{{ url_for('book', room_id=room.id) }}" class="btn-small">Reservar ahora</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

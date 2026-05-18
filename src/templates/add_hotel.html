@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Astra | Nuevo Hotel{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2 style="text-align: center; margin-bottom: 2rem;">NUEVA PROPIEDAD</h2>
+    <form action="{{ url_for('add_hotel') }}" method="POST">
+        <input type="text" name="name" placeholder="NOMBRE DEL HOTEL" required>
+        <input type="text" name="city" placeholder="CIUDAD" required>
+        <textarea name="description" placeholder="DESCRIPCIÓN" rows="4" required></textarea>
+        <input type="url" name="image_url" placeholder="URL DE IMAGEN (HTTPS://...)" required>
+        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: -10px; margin-bottom: 15px; text-align: left;">* Debe ser un enlace web completo que empiece con https:// apuntando a una imagen (ej. Unsplash, Wikimedia).</p>
+        <button type="submit">REGISTRAR HOTEL</button>
+    </form>
+    <a href="{{ url_for('admin_panel') }}" style="display: block; text-align: center; margin-top: 1rem; color: var(--text-muted);">Cancelar</a>
+</div>
+{% endblock %}

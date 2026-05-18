@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="margin-top: 4rem;">
+    <h1>Panel de Usuario</h1>
+    <p style="color: var(--text-muted);">Gestiona tus estancias y reservas rápidas.</p>
+
+    <h2 style="margin-top: 3rem;">Tus Próximas Reservas</h2>
+    {% if reservations %}
+    <table class="room-list">
+        <thead>
+            <tr>
+                <th>Reserva #</th>
+                <th>Hotel</th>
+                <th>Habitación</th>
+                <th>Fechas</th>
+                <th>Estado</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for res in reservations %}
+            <tr style="{% if res.status == 'cancelada' %}opacity: 0.5;{% endif %}">
+                <td>#{{ res.id }}</td>
+                <td>{{ res.room.hotel.name }}</td>
+                <td>{{ res.room.type }}</td>
+                <td>{{ res.check_in.strftime('%d/%m/%Y') }} - {{ res.check_out.strftime('%d/%m/%Y') }}</td>
+                <td>
+                    <span
+                        style="padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.7rem; background: {% if res.status == 'confirmada' %}var(--accent){% else %}#ef4444{% endif %};">
+                        {{ res.status.upper() }}
+                    </span>
+                </td>
+                <td>
+                    {% if res.status == 'confirmada' %}
+                    <a href="javascript:void(0)" onclick="confirmCancel({{ res.id }})" class="btn-small"
+                        style="background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #ef4444;">Cancelar</a>
+                    {% else %}
+                    <a href="{{ url_for('book', room_id=res.room_id) }}" class="btn-small"
+                        style="background: var(--primary); color: white;">Reservar de nuevo</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="background: var(--card-bg); padding: 3rem; text-align: center; border-radius: 20px; margin-top: 2rem;">
+        <p>Aún no tienes reservas.</p>
+        <a href="{{ url_for('index') }}" style="color: var(--primary);">Empieza a explorar hoteles</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
